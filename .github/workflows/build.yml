@@ -13,17 +13,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract PianoCue_v1.0.0.zip if present
+      - name: Extract PianoCue archive if present
         run: |
-          if [ -f "PianoCue_v1.0.0.zip" ]; then
-            unzip -o PianoCue_v1.0.0.zip -d extracted_repo
+          ZIP_FILE=""
+          if [ -f "PianoCue_v1.1.0.zip" ]; then
+            ZIP_FILE="PianoCue_v1.1.0.zip"
+          elif [ -f "PianoCue_v1.0.0.zip" ]; then
+            ZIP_FILE="PianoCue_v1.0.0.zip"
+          fi
+
+          if [ -n "$ZIP_FILE" ]; then
+            rm -rf extracted_repo
+            mkdir -p extracted_repo
+            unzip -o "$ZIP_FILE" -d extracted_repo
             if [ -d "extracted_repo/PianoCue" ]; then
-              cp -r extracted_repo/PianoCue/. .
+              cp -rf extracted_repo/PianoCue/. .
             else
-              cp -r extracted_repo/. .
+              cp -rf extracted_repo/. .
             fi
           fi
+
+          echo "=== Root files ==="
           ls -la
+          test -f settings.gradle.kts || (echo "Missing settings.gradle.kts!" && exit 1)
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -46,7 +58,7 @@ jobs:
         run: |
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
           UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
-          SIGNED_APK="app/build/outputs/apk/release/PianoCue-v1.0.0-release.apk"
+          SIGNED_APK="app/build/outputs/apk/release/PianoCue-v1.1.0-release.apk"
           if [ ! -f "$HOME/.android/debug.keystore" ]; then
             mkdir -p "$HOME/.android"
             keytool -genkey -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
@@ -58,4 +70,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PianoCue-Release-APK
-          path: app/build/outputs/apk/release/PianoCue-v1.0.0-release.apk
+          path: app/build/outputs/apk/release/PianoCue-v1.1.0-release.apk
