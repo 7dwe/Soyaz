@@ -1,4 +1,4 @@
-name: Build Soyuz Release APK
+name: Build PianoCue Release APK
 
 on:
   push:
@@ -13,12 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Soyuz_v1.0.0.zip if present
+      - name: Extract PianoCue_v1.0.0.zip if present
         run: |
-          if [ -f "Soyuz_v1.0.0.zip" ]; then
-            unzip -o Soyuz_v1.0.0.zip -d extracted_repo
-            if [ -d "extracted_repo/Soyuz" ]; then
-              cp -r extracted_repo/Soyuz/. .
+          if [ -f "PianoCue_v1.0.0.zip" ]; then
+            unzip -o PianoCue_v1.0.0.zip -d extracted_repo
+            if [ -d "extracted_repo/PianoCue" ]; then
+              cp -r extracted_repo/PianoCue/. .
             else
               cp -r extracted_repo/. .
             fi
@@ -46,7 +46,7 @@ jobs:
         run: |
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
           UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
-          SIGNED_APK="app/build/outputs/apk/release/Soyuz-v1.0.0-release.apk"
+          SIGNED_APK="app/build/outputs/apk/release/PianoCue-v1.0.0-release.apk"
           if [ ! -f "$HOME/.android/debug.keystore" ]; then
             mkdir -p "$HOME/.android"
             keytool -genkey -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
@@ -54,8 +54,8 @@ jobs:
           "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" "aligned.apk"
           "$BUILD_TOOLS/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --out "$SIGNED_APK" "aligned.apk"
 
-      - name: Upload Soyuz APK
+      - name: Upload PianoCue APK
         uses: actions/upload-artifact@v4
         with:
-          name: Soyuz-Release-APK
-          path: app/build/outputs/apk/release/Soyuz-v1.0.0-release.apk
+          name: PianoCue-Release-APK
+          path: app/build/outputs/apk/release/PianoCue-v1.0.0-release.apk
